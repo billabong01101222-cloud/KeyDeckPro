@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-font="compact" data-cols="2" data-quiz="off">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>KeyDeck Pro — PCショートカット & Python CLI チートシート</title>
+  <style>
+    /* ==========================================================================
+       CSS Variables & Theme Definitions
+       ========================================================================== */
+    :root {
+      /* Dark Theme (Default) */
+      --bg-app: #0b1120;
+      --bg-header: rgba(15, 23, 42, 0.92);
+      --bg-card: #131c31;
+      --bg-card-hover: #18233d;
+      --bg-input: #1e293b;
+      --bg-chip: #1e293b;
+      --bg-chip-active: #38bdf8;
+      --text-chip-active: #090d16;
+      --bg-kbd: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      --border-kbd: #475569;
+      --shadow-kbd: 0 2px 0 #090d16;
+      --bg-cmd: #090e1a;
+      --border-cmd: #293548;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --modal-bg: #131c31;
+      --toast-bg: #38bdf8;
+      --toast-text: #090d16;
+
+      /* Category Accent Colors */
+      --cat-win: #38bdf8;      /* Sky Blue */
+      --cat-win-bg: rgba(56, 189, 248, 0.14);
+      --cat-edit: #34d399;     /* Emerald */
+      --cat-edit-bg: rgba(52, 211, 153, 0.14);
+      --cat-dev: #a78bfa;      /* Violet */
+      --cat-dev-bg: rgba(167, 139, 250, 0.14);
+      --cat-py: #fbbf24;       /* Amber */
+      --cat-py-bg: rgba(251, 191, 36, 0.14);
+
+      /* Dynamic Typography & Density (Default: compact) */
+      --fs-title: 11px;
+      --fs-kbd: 10px;
+      --fs-cmd: 10px;
+      --fs-desc: 10.5px;
+      --fs-badge: 8.5px;
+      --card-pad: 6px 7px;
+      --grid-gap: 6px;
+      --kbd-pad: 1px 4px;
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #e2e8f0;
+      --bg-chip: #e2e8f0;
+      --bg-chip-active: #0284c7;
+      --text-chip-active: #ffffff;
+      --bg-kbd: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      --border-kbd: #cbd5e1;
+      --shadow-kbd: 0 2px 0 #94a3b8;
+      --bg-cmd: #f8fafc;
+      --border-cmd: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --modal-bg: #ffffff;
+      --toast-bg: #0f172a;
+      --toast-text: #ffffff;
+
+      --cat-win: #0284c7;
+      --cat-win-bg: rgba(2, 132, 199, 0.1);
+      --cat-edit: #059669;
+      --cat-edit-bg: rgba(5, 150, 105, 0.1);
+      --cat-dev: #7c3aed;
+      --cat-dev-bg: rgba(124, 58, 237, 0.1);
+      --cat-py: #d97706;
+      --cat-py-bg: rgba(217, 119, 6, 0.1);
+    }
+
+    /* Large Font Mode ("Aa 大") */
+    [data-font="large"] {
+      --fs-title: 13.5px;
+      --fs-kbd: 12px;
+      --fs-cmd: 12px;
+      --fs-desc: 12.5px;
+      --fs-badge: 10px;
+      --card-pad: 10px 11px;
+      --grid-gap: 9px;
+      --kbd-pad: 2px 6px;
+    }
+
+    /* ==========================================================================
+       Base & Reset
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.35;
+      padding-bottom: 76px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       Sticky Compact Header & Controls
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 7px 10px 6px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #090d16;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar-actions::-webkit-scrollbar { display: none; }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 25px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-chip);
+      color: var(--text-primary);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn.active {
+      background: var(--bg-chip-active);
+      color: var(--text-chip-active);
+      border-color: transparent;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Search & Quick Filter Row */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 28px;
+      padding: 0 26px 0 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--cat-win);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      padding: 2px;
+    }
+
+    /* Category & OS Pills */
+    .filter-scroll {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 23px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-chip);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--bg-chip-active);
+      color: var(--text-chip-active);
+      border-color: transparent;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Sub-filter bar (OS & Sort) */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px 2px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      gap: 6px;
+    }
+
+    .os-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .os-btn {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .os-btn.active {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border-color: var(--cat-win);
+    }
+
+    .count-info {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       Main Grid & High-Density Cards
+       ========================================================================== */
+    .main-container {
+      padding: 4px 8px 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
+    }
+
+    [data-cols="1"] .cards-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (min-width: 768px) {
+      [data-cols="2"] .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left-width: 3px;
+      border-radius: 8px;
+      padding: var(--card-pad);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .card[data-cat="win"]  { border-left-color: var(--cat-win); }
+    .card[data-cat="edit"] { border-left-color: var(--cat-edit); }
+    .card[data-cat="dev"]  { border-left-color: var(--cat-dev); }
+    .card[data-cat="py"]   { border-left-color: var(--cat-py); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: var(--fs-title);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 1px 2px;
+      cursor: pointer;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .icon-btn.pinned {
+      color: #facc15;
+    }
+
+    /* Keycaps & Command Box */
+    .key-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      margin-top: auto;
+      padding: 2px 0;
+      transition: filter 0.2s ease;
+    }
+
+    /* Quiz Mode Blur */
+    [data-quiz="on"] .card:not(.revealed) .key-area {
+      filter: blur(5px);
+      user-select: none;
+    }
+
+    kbd {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: var(--fs-kbd);
+      font-weight: 800;
+      color: var(--text-primary);
+      background: var(--bg-kbd);
+      border: 1px solid var(--border-kbd);
+      border-radius: 4px;
+      padding: var(--kbd-pad);
+      box-shadow: var(--shadow-kbd);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .key-plus {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 1px;
+    }
+
+    .key-or {
+      font-size: 9px;
+      color: var(--text-secondary);
+      margin: 0 2px;
+    }
+
+    .cmd-box {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: var(--fs-cmd);
+      font-weight: 700;
+      color: var(--cat-py);
+      background: var(--bg-cmd);
+      border: 1px solid var(--border-cmd);
+      border-radius: 5px;
+      padding: 3px 5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .cmd-box::-webkit-scrollbar { display: none; }
+
+    /* Expandable Description */
+    .card-desc {
+      display: none;
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: var(--fs-desc);
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .card.expanded .card-desc,
+    body.show-all-desc .card .card-desc {
+      display: block;
+    }
+
+    .card-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: var(--fs-badge);
+      color: var(--text-muted);
+    }
+
+    .os-tag {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--bg-input);
+      font-weight: 700;
+    }
+
+    .card-edit-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       Floating Action Button (FAB) & Toast
+       ========================================================================== */
+    .fab-add {
+      position: fixed;
+      right: 14px;
+      bottom: 16px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 42px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.38);
+      cursor: pointer;
+    }
+
+    .fab-add:active {
+      transform: scale(0.95);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 68px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 100;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       Modal Dialogs (Add/Edit & Settings)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 420px;
+      background: var(--modal-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #38bdf8;
+      color: #090d16;
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="top-bar">
+      <div class="brand">
+        <span class="brand-icon">⌘</span>
+        <span>KeyDeck</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btnFont" class="tool-btn" title="文字サイズ切替">Aa 標準</button>
+        <button id="btnCols" class="tool-btn active" title="列数切替">2列</button>
+        <button id="btnDesc" class="tool-btn" title="全補足を表示/非表示">💬 補足</button>
+        <button id="btnQuiz" class="tool-btn" title="暗記テストモード">👁️ 暗記</button>
+        <button id="btnWake" class="tool-btn" title="画面スリープ防止">💤 常時</button>
+        <button id="btnTheme" class="tool-btn" title="ダーク/ライト切替">🌙</button>
+        <button id="btnSettings" class="tool-btn" title="データ管理">⚙️</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="操作名・キー・コマンド検索 (例: スクショ, venv, Win)" />
+        <button id="clearSearch" class="clear-search" aria-label="検索クリア">✕</button>
+      </div>
+      <button id="btnPinFilter" class="tool-btn" title="お気に入りのみ表示">★</button>
+    </div>
+
+    <div class="filter-scroll" id="categoryBar">
+      <button class="cat-pill active" data-cat="all">すべて</button>
+      <button class="cat-pill" data-cat="win"><span class="cat-dot" style="background:var(--cat-win)"></span>Win・画面・音</button>
+      <button class="cat-pill" data-cat="edit"><span class="cat-dot" style="background:var(--cat-edit)"></span>移動・Web・Excel</button>
+      <button class="cat-pill" data-cat="dev"><span class="cat-dot" style="background:var(--cat-dev)"></span>VS Code・Ubuntu</button>
+      <button class="cat-pill" data-cat="py"><span class="cat-dot" style="background:var(--cat-py)"></span>Python・CLI</button>
+    </div>
+  </header>
+
+  <!-- Sub-filter bar -->
+  <div class="sub-bar">
+    <div class="os-group" id="osBar">
+      <button class="os-btn active" data-os="all">全OS</button>
+      <button class="os-btn" data-os="Win">Win</button>
+      <button class="os-btn" data-os="Ubuntu">Ubuntu</button>
+      <button class="os-btn" data-os="共通">共通</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button id="btnSort" class="os-btn" title="並び順切替">標準順</button>
+      <span id="countInfo" class="count-info">0件</span>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <main class="main-container">
+    <div id="cardsGrid" class="cards-grid"></div>
+  </main>
+
+  <!-- Floating Add Button -->
+  <button id="fabAdd" class="fab-add">＋ 追加</button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">コピーしました</div>
+
+  <!-- Add / Edit Modal -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span id="modalTitle">ショートカット新規追加</span>
+        <button id="closeEditModal" class="icon-btn" style="font-size:16px;">✕</button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="editId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>カテゴリ</label>
+            <select id="editCat" required>
+              <option value="win">1. Win・画面・音</option>
+              <option value="edit">2. 移動・Web・Excel</option>
+              <option value="dev">3. VS Code・Ubuntu</option>
+              <option value="py">4. Python・CLI</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>対応OS / 環境</label>
+            <select id="editOs" required>
+              <option value="Win">Win</option>
+              <option value="Ubuntu">Ubuntu</option>
+              <option value="共通">共通</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>操作内容（タイトル）</label>
+          <input type="text" id="editTitle" placeholder="例: スピーカー出力切替" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>表示形式</label>
+            <select id="editType">
+              <option value="keys">キー表記 (Win + Z)</option>
+              <option value="cmd">コマンド表記 (pip list)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>キー / コマンド</label>
+            <input type="text" id="editKeys" placeholder="Win + Ctrl + V" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>補足・活用メモ（任意）</label>
+          <textarea id="editDesc" rows="2" placeholder="タップした時に展開される解説メモ"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelEdit" class="btn">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings / Backup Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span>⚙️ データ管理・バックアップ</span>
+        <button id="closeSettingsModal" class="icon-btn" style="font-size:16px;">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+        追加・編集・ピン留め・使用回数はこの端末のブラウザに自動保存されます。別端末へ移行する場合はJSONで書き出してください。
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="btnExport" class="btn">📤 JSONデータをコピー（バックアップ）</button>
+        <button id="btnImport" class="btn">📥 JSONデータから復元</button>
+        <button id="btnReset" class="btn btn-danger">🔄 初期データにリセット</button>
+      </div>
+      <div id="importArea" style="display:none; margin-top:10px;">
+        <textarea id="importText" rows="4" style="width:100%; padding:8px; border-radius:8px; background:var(--bg-input); color:var(--text-primary); border:1px solid var(--border-subtle); font-size:11px;" placeholder="ここにJSONデータを貼り付け"></textarea>
+        <button id="btnConfirmImport" class="btn btn-primary" style="width:100%; margin-top:6px;">インポート実行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       Initial Default Dataset (All Shortcuts + Multi-Window + Sound + Python)
+       ========================================================================== */
+    const DEFAULT_ITEMS = [
+      // 1. Windows 基本操作・マルチウィンドウ・スピーカー設定
+      { id: "w1",  cat: "win",  os: "Win",  type: "keys", title: "書式なしで貼り付け",       keys: "Ctrl + Shift + V", desc: "Webページや他資料のフォント・装飾を引き継がずにプレーンテキストで貼り付けます。", pinned: true,  count: 0 },
+      { id: "w2",  cat: "win",  os: "Win",  type: "keys", title: "クリップボード履歴",       keys: "Win + V",          desc: "過去にコピーした複数のテキストや画像を一覧から選んで貼り付けます。", pinned: true,  count: 0 },
+      { id: "w3",  cat: "win",  os: "Win",  type: "keys", title: "スナップレイアウト表示",   keys: "Win + Z",          desc: "画面の2分割・3分割・4分割レイアウトをキーボードから即座に選択できます。", pinned: true,  count: 0 },
+      { id: "w4",  cat: "win",  os: "Win",  type: "keys", title: "画面の左右分割配置",       keys: "Win + ← / →",      desc: "左右配置後に Win + ↑ / ↓ を押すと画面の四隅（4分割）に配置できます。", pinned: false, count: 0 },
+      { id: "w5",  cat: "win",  os: "Win",  type: "keys", title: "別モニターへ移動",         keys: "Win + Shift + ← / →", desc: "アクティブなウィンドウをマルチモニターの別画面へそのまま移動します。", pinned: true,  count: 0 },
+      { id: "w6",  cat: "win",  os: "Win",  type: "keys", title: "マルチディスプレイ切替",   keys: "Win + P",          desc: "「PC画面のみ」「複製」「拡張」「セカンドスクリーンのみ」を一発で切り替えます。", pinned: false, count: 0 },
+      { id: "w7",  cat: "win",  os: "Win",  type: "keys", title: "他ウィンドウ全最小化",     keys: "Win + Home",       desc: "現在操作中のウィンドウ以外をすべて最小化（再押しで元に戻ります）。", pinned: false, count: 0 },
+      { id: "w8",  cat: "win",  os: "Win",  type: "keys", title: "スピーカー出力・音量切替", keys: "Win + Ctrl + V",   desc: "サウンド出力デバイス（スピーカー⇔イヤホン）とアプリ別音量ミキサーを直接開きます。", pinned: true,  count: 0 },
+      { id: "w9",  cat: "win",  os: "Win",  type: "keys", title: "クイック設定（音量/BT）",  keys: "Win + A",          desc: "音量スライダー・Bluetooth接続・Wi-Fi・画面の明るさ調整パネルを開きます。", pinned: false, count: 0 },
+      { id: "w10", cat: "win",  os: "Win",  type: "keys", title: "マイクミュート切替",       keys: "Win + Alt + K",    desc: "TeamsやZoomなどのWeb会議中にどの画面からでも一発でマイクをミュートします。", pinned: false, count: 0 },
+      { id: "w11", cat: "win",  os: "Win",  type: "keys", title: "範囲指定スクショ",         keys: "Win + Shift + S",  desc: "画面の一部をドラッグで切り取ってクリップボードにコピー・保存します。", pinned: true,  count: 0 },
+      { id: "w12", cat: "win",  os: "Win",  type: "keys", title: "アプリ（ウィンドウ）切替", keys: "Alt + Tab",        desc: "開いているウィンドウ間を高速で切り替えます。", pinned: false, count: 0 },
+      { id: "w13", cat: "win",  os: "Win",  type: "keys", title: "デスクトップ表示 / ロック", keys: "Win + D / Win + L", desc: "Win+Dで全最小化（再押しで復帰）、Win+Lで離席時の即時PCロック。", pinned: false, count: 0 },
+      { id: "w14", cat: "win",  os: "Win",  type: "keys", title: "仮想デスクトップ追加/切替", keys: "Win + Ctrl + D / ← →", desc: "Dで新規仮想デスクトップ作成、←/→で画面環境を丸ごと切り替えます。", pinned: false, count: 0 },
+      { id: "w15", cat: "win",  os: "Win",  type: "keys", title: "新規フォルダ作成",         keys: "Ctrl + Shift + N", desc: "エクスプローラー上で新しいフォルダを即座に作成します。", pinned: false, count: 0 },
+      { id: "w16", cat: "win",  os: "Win",  type: "keys", title: "名前変更 / プロパティ",    keys: "F2 / Alt + Enter", desc: "F2でファイル名変更（Excelはセル編集）、Alt+Enterでプロパティ表示。", pinned: false, count: 0 },
+      { id: "w17", cat: "win",  os: "Win",  type: "keys", title: "タスクマネージャー起動",   keys: "Ctrl + Shift + Esc", desc: "フリーズしたアプリを強制終了したい時に最速で起動できます。", pinned: false, count: 0 },
+
+      // 2. テキスト移動・ブラウザ・Excel 時短技
+      { id: "e1",  cat: "edit", os: "共通", type: "keys", title: "単語単位で移動 / 選択",    keys: "Ctrl + ← / →",     desc: "Shiftを足すと単語単位で範囲選択。長文修正やコード編集で矢印連打を防ぎます。", pinned: false, count: 0 },
+      { id: "e2",  cat: "edit", os: "共通", type: "keys", title: "行頭 / 行末へ移動",        keys: "Home / End",       desc: "Ctrlを足すとドキュメントやページの最上部・最下部へ一気にジャンプします。", pinned: false, count: 0 },
+      { id: "e3",  cat: "edit", os: "共通", type: "keys", title: "左側の単語を一括削除",     keys: "Ctrl + Backspace", desc: "カーソルの左側にある単語を丸ごと削除します。", pinned: false, count: 0 },
+      { id: "e4",  cat: "edit", os: "共通", type: "keys", title: "閉じたタブを復元",         keys: "Ctrl + Shift + T", desc: "誤って閉じたブラウザのタブを履歴を遡って復元します。", pinned: true,  count: 0 },
+      { id: "e5",  cat: "edit", os: "共通", type: "keys", title: "新規タブ / タブを閉じる",   keys: "Ctrl + T / Ctrl + W", desc: "ブラウザのタブ開閉の基本時短操作です。", pinned: false, count: 0 },
+      { id: "e6",  cat: "edit", os: "共通", type: "keys", title: "次タブ / アドレスバー移動", keys: "Ctrl + Tab / Ctrl + L", desc: "Ctrl+LでURL欄に即カーソル移動して検索入力できます。", pinned: false, count: 0 },
+      { id: "e7",  cat: "edit", os: "Win",  type: "keys", title: "今日の日付 / 現在時刻入力", keys: "Ctrl + ; / Ctrl + :", desc: "Excelのセルに今日の日付（;）や現在時刻（:）を瞬時に入力します。", pinned: false, count: 0 },
+      { id: "e8",  cat: "edit", os: "Win",  type: "keys", title: "上 / 左のセルをコピー",    keys: "Ctrl + D / Ctrl + R", desc: "Excelで上のセル（D）または左のセル（R）の値・数式をコピーします。", pinned: false, count: 0 },
+      { id: "e9",  cat: "edit", os: "Win",  type: "keys", title: "フィルター / データ端移動", keys: "Ctrl + Shift + L / Ctrl + 矢印", desc: "Excel表のフィルター設定・解除と、データが入っている端までの高速移動。", pinned: false, count: 0 },
+      { id: "e10", cat: "edit", os: "Win",  type: "keys", title: "直前の操作を繰り返す",     keys: "F4",               desc: "Excelでセル色塗りや行削除の連続実行に便利。数式入力中は絶対参照($A$1)切替。", pinned: false, count: 0 },
+
+      // 3. VS Code・Ubuntu（Linux）操作
+      { id: "d1",  cat: "dev",  os: "共通", type: "keys", title: "VS Code ファイル検索開く", keys: "Ctrl + P",         desc: "ファイル名の一部を入力するだけでプロジェクト内のファイルを即座に開きます。", pinned: true,  count: 0 },
+      { id: "d2",  cat: "dev",  os: "共通", type: "keys", title: "VS Code コマンドパレット", keys: "Ctrl + Shift + P", desc: "設定・Git・拡張機能などVS Codeの全機能にキーボードだけでアクセスします。", pinned: false, count: 0 },
+      { id: "d3",  cat: "dev",  os: "共通", type: "keys", title: "同じ単語を順番に複数選択", keys: "Ctrl + D",         desc: "変数名などを一括で書き換えたい時に便利（プロジェクト全体変更は F2）。", pinned: true,  count: 0 },
+      { id: "d4",  cat: "dev",  os: "共通", type: "keys", title: "行の上下移動 / 複製",      keys: "Alt + ↑ / ↓",      desc: "Shift + Alt + ↑ / ↓ で現在の行を上下に複製できます。", pinned: false, count: 0 },
+      { id: "d5",  cat: "dev",  os: "共通", type: "keys", title: "コメントアウト切替",       keys: "Ctrl + /",         desc: "選択範囲のコードをまとめてコメントアウト・解除します。", pinned: false, count: 0 },
+      { id: "d6",  cat: "dev",  os: "共通", type: "keys", title: "統合ターミナル / サイドバー", keys: "Ctrl + @ / Ctrl + B", desc: "Ctrl+@（英語配列は`）でターミナル開閉、Ctrl+Bで左サイドバー開閉。", pinned: false, count: 0 },
+      { id: "d7",  cat: "dev",  os: "Ubuntu", type: "keys", title: "Ubuntu ターミナル新規起動", keys: "Ctrl + Alt + T", desc: "Ubuntuデスクトップのどこにいても一瞬で新しいターミナルを起動します。", pinned: true,  count: 0 },
+      { id: "d8",  cat: "dev",  os: "Ubuntu", type: "keys", title: "アクティビティ / アプリ一覧", keys: "Super / Super + A", desc: "Super（Winキー）でウィンドウ一覧と検索、Super+Aでアプリ一覧を表示。", pinned: false, count: 0 },
+      { id: "d9",  cat: "dev",  os: "Ubuntu", type: "keys", title: "ターミナル コピー / 貼付", keys: "Ctrl + Shift + C / V", desc: "Linuxターミナル内でのコピー・貼り付け（Ctrl+Cは処理中断になるため）。", pinned: false, count: 0 },
+      { id: "d10", cat: "dev",  os: "Ubuntu", type: "keys", title: "過去のコマンド履歴検索",   keys: "Ctrl + R",         desc: "過去に実行した長いコマンドの一部を入力して呼び出します（再押しで遡る）。", pinned: true,  count: 0 },
+      { id: "d11", cat: "dev",  os: "Ubuntu", type: "keys", title: "行頭 / 行末へ移動 (CLI)",  keys: "Ctrl + A / Ctrl + E", desc: "ターミナルの入力行の先頭（A）・末尾（E）へ一瞬でカーソルを移動します。", pinned: false, count: 0 },
+      { id: "d12", cat: "dev",  os: "Ubuntu", type: "keys", title: "行頭まで / 行末まで削除",  keys: "Ctrl + U / Ctrl + K", desc: "入力中のコマンドをカーソル位置から行頭（U）または行末（K）まで一括削除。", pinned: false, count: 0 },
+      { id: "d13", cat: "dev",  os: "Ubuntu", type: "keys", title: "画面クリア / シェル終了",  keys: "Ctrl + L / Ctrl + D", desc: "Ctrl+Lでclear実行、Ctrl+DでSSHやシェルセッションを終了（exit）。", pinned: false, count: 0 },
+
+      // 4. ターミナルでの Python・基本CLIコマンド
+      { id: "p1",  cat: "py",   os: "共通", type: "cmd",  title: "Python バージョン確認",    keys: "python --version", desc: "Linux/Mac環境では python3 --version を使用します。", pinned: false, count: 0 },
+      { id: "p2",  cat: "py",   os: "共通", type: "cmd",  title: "スクリプト実行 / 対話モード", keys: "python script.py", desc: "引数なしで python のみ実行すると対話モード（REPL）が起動します。", pinned: false, count: 0 },
+      { id: "p3",  cat: "py",   os: "共通", type: "cmd",  title: "簡易HTTPサーバー起動",     keys: "python -m http.server 8000", desc: "現在のフォルダをローカルWebサーバー（ポート8000）として公開します。", pinned: true,  count: 0 },
+      { id: "p4",  cat: "py",   os: "共通", type: "cmd",  title: "仮想環境 (venv) 作成",     keys: "python -m venv .venv", desc: "プロジェクトフォルダ内に独立したPython仮想環境 .venv を作成します。", pinned: true,  count: 0 },
+      { id: "p5",  cat: "py",   os: "Win",  type: "cmd",  title: "venv 有効化 (PowerShell)", keys: ".\\.venv\\Scripts\\Activate.ps1", desc: "Windows PowerShellで仮想環境を有効化します（終了は deactivate）。", pinned: true,  count: 0 },
+      { id: "p6",  cat: "py",   os: "Ubuntu", type: "cmd", title: "venv 有効化 (Ubuntu/Bash)", keys: "source .venv/bin/activate", desc: "Ubuntu / Linux / Mac のターミナルで仮想環境を有効化します。", pinned: true,  count: 0 },
+      { id: "p7",  cat: "py",   os: "共通", type: "cmd",  title: "仮想環境を終了",           keys: "deactivate",       desc: "有効化している仮想環境から抜けてシステムのPython環境に戻ります。", pinned: false, count: 0 },
+      { id: "p8",  cat: "py",   os: "共通", type: "cmd",  title: "導入済みパッケージ一覧",   keys: "pip list",         desc: "現在の環境にインストールされているライブラリとバージョンを確認します。", pinned: false, count: 0 },
+      { id: "p9",  cat: "py",   os: "共通", type: "cmd",  title: "パッケージ一括インストール", keys: "pip install -r requirements.txt", desc: "requirements.txt に記載されたライブラリをまとめて導入します。", pinned: false, count: 0 },
+      { id: "p10", cat: "py",   os: "共通", type: "cmd",  title: "環境パッケージ書き出し",   keys: "pip freeze > requirements.txt", desc: "現在の環境のパッケージ一覧を requirements.txt に保存します。", pinned: false, count: 0 },
+      { id: "p11", cat: "py",   os: "Ubuntu", type: "cmd", title: "現在パス / 隠しファイル一覧", keys: "pwd / ls -la",   desc: "pwdで現在地確認、ls -la で隠しファイル（.venv等）も含めて一覧表示。", pinned: false, count: 0 },
+      { id: "p12", cat: "py",   os: "共通", type: "cmd",  title: "ひとつ上の階層へ移動",     keys: "cd ..",            desc: "親ディレクトリへ移動します（cd - で直前のディレクトリに戻る）。", pinned: false, count: 0 }
+    ];
+
+    const STORAGE_KEY = "keydeck_pro_items_v1";
+    const PREFS_KEY   = "keydeck_pro_prefs_v1";
+
+    /* ==========================================================================
+       Application State
+       ========================================================================== */
+    let items = loadItems();
+    let prefs = loadPrefs();
+    let state = {
+      cat: "all",
+      os: "all",
+      search: "",
+      pinOnly: false,
+      sortByFreq: false,
+      wakeLock: null
+    };
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        theme: "dark",
+        font: "compact", // "compact" | "large"
+        cols: "2",       // "2" | "1"
+        showAllDesc: false
+      };
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    /* ==========================================================================
+       DOM References & Initialization
+       ========================================================================== */
+    const htmlEl = document.documentElement;
+    const gridEl = document.getElementById("cardsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearch");
+    const countInfoEl = document.getElementById("countInfo");
+    const toastEl = document.getElementById("toast");
+
+    function applyPrefs() {
+      htmlEl.setAttribute("data-theme", prefs.theme);
+      htmlEl.setAttribute("data-font", prefs.font);
+      htmlEl.setAttribute("data-cols", prefs.cols);
+
+      document.getElementById("btnTheme").textContent = prefs.theme === "dark" ? "🌙" : "☀️";
+      const btnFont = document.getElementById("btnFont");
+      btnFont.textContent = prefs.font === "compact" ? "Aa 標準" : "Aa 大";
+      btnFont.classList.toggle("active", prefs.font === "large");
+
+      const btnCols = document.getElementById("btnCols");
+      btnCols.textContent = prefs.cols === "2" ? "2列" : "1列";
+      btnCols.classList.toggle("active", prefs.cols === "2");
+
+      const btnDesc = document.getElementById("btnDesc");
+      btnDesc.classList.toggle("active", prefs.showAllDesc);
+      document.body.classList.toggle("show-all-desc", prefs.showAllDesc);
+    }
+
+    /* ==========================================================================
+       Formatting Keys into Physical Keycaps (<kbd>)
+       ========================================================================== */
+    function formatKeycaps(keyStr) {
+      // Split alternatives like "Win + D / Win + L" while keeping "Win + ← / →" intact
+      const tokens = keyStr.split(/(\s\+\s|\s\/\s)/);
+      return tokens.map(tok => {
+        if (tok === " + ") return `<span class="key-plus">+</span>`;
+        if (tok === " / ") return `<span class="key-or">/</span>`;
+        return `<kbd>${escapeHtml(tok.trim())}</kbd>`;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ==========================================================================
+       Render Cards
+       ========================================================================== */
+    function render() {
+      const q = state.search.trim().toLowerCase();
+
+      let filtered = items.filter(item => {
+        if (state.cat !== "all" && item.cat !== state.cat) return false;
+        if (state.os !== "all" && item.os !== state.os) return false;
+        if (state.pinOnly && !item.pinned) return false;
+        if (q) {
+          const hay = `${item.title} ${item.keys} ${item.desc || ""} ${item.os}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sortByFreq) {
+        filtered = [...filtered].sort((a, b) => (b.count || 0) - (a.count || 0));
+      } else {
+        // Pinned items float gently to top within standard order
+        filtered = [...filtered].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      }
+
+      countInfoEl.textContent = `${filtered.length}件`;
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="empty-state">
+            条件に一致する項目が見つかりませんでした。<br/>
+            右下の「＋ 追加」から新しく登録することもできます。
+          </div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(item => {
+        const keyContent = item.type === "cmd"
+          ? `<div class="cmd-box" data-copy="${escapeHtml(item.keys)}">${escapeHtml(item.keys)}</div>`
+          : `<div class="key-area" data-copy="${escapeHtml(item.keys)}">${formatKeycaps(item.keys)}</div>`;
+
+        const descHtml = item.desc
+          ? `<div class="card-desc">${escapeHtml(item.desc)}</div>`
+          : "";
+
+        return `
+          <article class="card" data-id="${item.id}" data-cat="${item.cat}">
+            <div class="card-top">
+              <div class="card-title">${escapeHtml(item.title)}</div>
+              <div class="card-actions">
+                <button class="icon-btn btn-pin ${item.pinned ? "pinned" : ""}" data-id="${item.id}" title="ピン留め">
+                  ${item.pinned ? "★" : "☆"}
+                </button>
+              </div>
+            </div>
+
+            ${keyContent}
+
+            ${descHtml}
+
+            <div class="card-footer-meta">
+              <span class="os-tag">${escapeHtml(item.os)}</span>
+              <div class="card-edit-row">
+                ${item.count > 0 ? `<span>🔥${item.count}</span>` : ""}
+                <button class="icon-btn btn-copy-mini" data-id="${item.id}" title="コピー">📋</button>
+                <button class="icon-btn btn-edit" data-id="${item.id}" title="編集">✏️</button>
+                <button class="icon-btn btn-del" data-id="${item.id}" title="削除">🗑️</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       Toast & Copy Helper
+       ========================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    function copyText(text, itemId) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+      if (itemId) {
+        const target = items.find(i => i.id === itemId);
+        if (target) {
+          target.count = (target.count || 0) + 1;
+          saveItems();
+          render();
+        }
+      }
+      showToast(`📋 コピー: ${text}`);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       Event Listeners: Grid Interactions
+       ========================================================================== */
+    gridEl.addEventListener("click", (e) => {
+      const pinBtn = e.target.closest(".btn-pin");
+      if (pinBtn) {
+        e.stopPropagation();
+        const id = pinBtn.dataset.id;
+        const item = items.find(i => i.id === id);
+        if (item) {
+          item.pinned = !item.pinned;
+          saveItems();
+          render();
+          showToast(item.pinned ? "★ ピン留めしました" : "☆ ピン留め解除");
+        }
+        return;
+      }
+
+      const copyBtn = e.target.closest(".btn-copy-mini");
+      if (copyBtn) {
+        e.stopPropagation();
+        const item = items.find(i => i.id === copyBtn.dataset.id);
+        if (item) copyText(item.keys, item.id);
+        return;
+      }
+
+      const editBtn = e.target.closest(".btn-edit");
+      if (editBtn) {
+        e.stopPropagation();
+        openEditModal(editBtn.dataset.id);
+        return;
+      }
+
+      const delBtn = e.target.closest(".btn-del");
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.id;
+        const item = items.find(i => i.id === id);
+        if (item && confirm(`「${item.title}」を削除しますか？`)) {
+          items = items.filter(i => i.id !== id);
+          saveItems();
+          render();
+          showToast("🗑️ 削除しました");
+        }
+        return;
+      }
+
+      const card = e.target.closest(".card");
+      if (!card) return;
+
+      // In Quiz mode, tapping reveals the blurred key first
+      if (htmlEl.getAttribute("data-quiz") === "on" && !card.classList.contains("revealed")) {
+        card.classList.add("revealed");
+        return;
+      }
+
+      // Clicking directly on command box copies it immediately
+      const cmdBox = e.target.closest(".cmd-box");
+      if (cmdBox) {
+        copyText(cmdBox.dataset.copy, card.dataset.id);
+        return;
+      }
+
+      // Toggle card description expansion
+      card.classList.toggle("expanded");
+    });
+
+    /* ==========================================================================
+       Event Listeners: Header & Filter Bars
+       ========================================================================== */
+    document.getElementById("btnFont").addEventListener("click", () => {
+      prefs.font = prefs.font === "compact" ? "large" : "compact";
+      savePrefs();
+      applyPrefs();
+      showToast(prefs.font === "large" ? "文字サイズ: 大（見やすい表示）" : "文字サイズ: 標準（高密度表示）");
+    });
+
+    document.getElementById("btnCols").addEventListener("click", () => {
+      prefs.cols = prefs.cols === "2" ? "1" : "2";
+      savePrefs();
+      applyPrefs();
+      showToast(`レイアウト: ${prefs.cols}列表示`);
+    });
+
+    document.getElementById("btnDesc").addEventListener("click", () => {
+      prefs.showAllDesc = !prefs.showAllDesc;
+      savePrefs();
+      applyPrefs();
+    });
+
+    document.getElementById("btnQuiz").addEventListener("click", (e) => {
+      const isQuiz = htmlEl.getAttribute("data-quiz") === "on";
+      const next = isQuiz ? "off" : "on";
+      htmlEl.setAttribute("data-quiz", next);
+      e.currentTarget.classList.toggle("active", next === "on");
+      document.querySelectorAll(".card.revealed").forEach(c => c.classList.remove("revealed"));
+      showToast(next === "on" ? "👁️ 暗記モードON（タップで答え表示）" : "暗記モードOFF");
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+      savePrefs();
+      applyPrefs();
+    });
+
+    // Screen Wake Lock (Keep screen awake on mobile while working on PC)
+    document.getElementById("btnWake").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      if (!("wakeLock" in navigator)) {
+        showToast("⚠️ このブラウザは常時点灯に非対応です");
+        return;
+      }
+      if (state.wakeLock) {
+        await state.wakeLock.release();
+        state.wakeLock = null;
+        btn.classList.remove("active");
+        showToast("💤 常時点灯を解除しました");
+      } else {
+        try {
+          state.wakeLock = await navigator.wakeLock.request("screen");
+          btn.classList.add("active");
+          showToast("🔆 画面の常時点灯をONにしました");
+          state.wakeLock.addEventListener("release", () => {
+            state.wakeLock = null;
+            btn.classList.remove("active");
+          });
+        } catch (err) {
+          showToast("⚠️ 常時点灯を有効化できませんでした");
+        }
+      }
+    });
+
+    // Search
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      clearSearchBtn.style.display = state.search ? "block" : "none";
+      render();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.search = "";
+      clearSearchBtn.style.display = "none";
+      render();
+    });
+
+    // Pin Filter
+    document.getElementById("btnPinFilter").addEventListener("click", (e) => {
+      state.pinOnly = !state.pinOnly;
+      e.currentTarget.classList.toggle("active", state.pinOnly);
+      render();
+    });
+
+    // Category Filter
+    document.getElementById("categoryBar").addEventListener("click", (e) => {
+      const pill = e.target.closest(".cat-pill");
+      if (!pill) return;
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.cat = pill.dataset.cat;
+      render();
+    });
+
+    // OS Filter
+    document.getElementById("osBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".os-btn");
+      if (!btn) return;
+      document.querySelectorAll("#osBar .os-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.os = btn.dataset.os;
+      render();
+    });
+
+    // Sort Toggle
+    document.getElementById("btnSort").addEventListener("click", (e) => {
+      state.sortByFreq = !state.sortByFreq;
+      e.currentTarget.textContent = state.sortByFreq ? "🔥 よく使う順" : "標準順";
+      e.currentTarget.classList.toggle("active", state.sortByFreq);
+      render();
+    });
+
+    /* ==========================================================================
+       Add / Edit Modal Logic
+       ========================================================================== */
+    const editModal = document.getElementById("editModal");
+    const itemForm = document.getElementById("itemForm");
+
+    function openEditModal(id = null) {
+      if (id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        document.getElementById("modalTitle").textContent = "項目を編集";
+        document.getElementById("editId").value = item.id;
+        document.getElementById("editCat").value = item.cat;
+        document.getElementById("editOs").value = item.os;
+        document.getElementById("editTitle").value = item.title;
+        document.getElementById("editType").value = item.type;
+        document.getElementById("editKeys").value = item.keys;
+        document.getElementById("editDesc").value = item.desc || "";
+      } else {
+        document.getElementById("modalTitle").textContent = "ショートカット新規追加";
+        itemForm.reset();
+        document.getElementById("editId").value = "";
+        if (state.cat !== "all") document.getElementById("editCat").value = state.cat;
+      }
+      editModal.classList.add("open");
+    }
+
+    document.getElementById("fabAdd").addEventListener("click", () => openEditModal());
+    document.getElementById("closeEditModal").addEventListener("click", () => editModal.classList.remove("open"));
+    document.getElementById("cancelEdit").addEventListener("click", () => editModal.classList.remove("open"));
+
+    itemForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const payload = {
+        cat: document.getElementById("editCat").value,
+        os: document.getElementById("editOs").value,
+        title: document.getElementById("editTitle").value.trim(),
+        type: document.getElementById("editType").value,
+        keys: document.getElementById("editKeys").value.trim(),
+        desc: document.getElementById("editDesc").value.trim()
+      };
+
+      if (id) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], ...payload };
+          showToast("✅ 更新しました");
+        }
+      } else {
+        items.unshift({
+          id: "custom_" + Date.now(),
+          ...payload,
+          pinned: true,
+          count: 0
+        });
+        showToast("✅ 新規追加しました");
+      }
+
+      saveItems();
+      render();
+      editModal.classList.remove("open");
+    });
+
+    /* ==========================================================================
+       Settings / Backup / Reset Modal Logic
+       ========================================================================== */
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      document.getElementById("importArea").style.display = "none";
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("closeSettingsModal").addEventListener("click", () => settingsModal.classList.remove("open"));
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      copyText(JSON.stringify(items, null, 2));
+      showToast("📤 JSONバックアップをクリップボードにコピーしました");
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("importArea").style.display = "block";
+    });
+
+    document.getElementById("btnConfirmImport").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("importText").value);
+        if (!Array.isArray(parsed)) throw new Error("Invalid format");
+        items = parsed;
+        saveItems();
+        render();
+        settingsModal.classList.remove("open");
+        showToast("📥 データを復元しました");
+      } catch (err) {
+        alert("JSONの形式が正しくありません。");
+      }
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (confirm("すべてのカスタム追加・編集を消去し、初期状態に戻しますか？")) {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        saveItems();
+        render();
+        settingsModal.classList.remove("open");
+        showToast("🔄 初期データにリセットしました");
+      }
+    });
+
+    // Close modals on backdrop click
+    [editModal, settingsModal].forEach(modal => {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+    });
+
+    // Boot
+    applyPrefs();
+    render();
+  </script>
+</body>
+</html>
